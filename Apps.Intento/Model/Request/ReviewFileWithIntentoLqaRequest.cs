@@ -21,6 +21,10 @@ public class ReviewFileWithIntentoLqaRequest
     [DataSource(typeof(LanguageDataHandler))]
     public string? SourceLanguage { get; set; }
 
+    [Display("LQA action", Description = "Optional. If omitted, the only available Intento LQA evaluation action is selected automatically. Select it explicitly when the connection has multiple actions.")]
+    [DataSource(typeof(StorageActionDataHandler))]
+    public string? ActionId { get; set; }
+
     [Display("Score threshold")]
     [StaticDataSource(typeof(ThresholdDataHandler))]
     public double? ScoreThreshold { get; set; }

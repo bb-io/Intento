@@ -232,11 +232,12 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (!segmentRecords.Any())
             throw new PluginApplicationException("No reviewable segments were found in the file.");
 
+        var actionId = await StorageActionService.ResolveEvaluationActionIdAsync(Client, input.ActionId);
+
         await StoreSegments(segmentRecords, operationPath);
         await WaitForStoredSegmentsReady(targetLanguage, segmentRecords, operationPath);
         await Task.Delay(IntentoLqaPostSearchVisibilityDelay);
 
-        var actionId = IntentoLqaConstants.ActionId;
         var expectedSearchKeys = segmentRecords
             .Select(x => x.SearchKey)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -334,6 +335,8 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (!segmentRecords.Any())
             throw new PluginApplicationException("No reviewable segments were found in the file.");
 
+        var actionId = await StorageActionService.ResolveEvaluationActionIdAsync(Client, input.ActionId);
+
         await StoreSegments(segmentRecords, IntentoLqaConstants.StoragePath);
         await WaitForStoredSegmentsReady(targetLanguage, segmentRecords, IntentoLqaConstants.StoragePath);
         await Task.Delay(IntentoLqaPostSearchVisibilityDelay);
@@ -348,12 +351,13 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
                      .Chunk(IntentoLqaConstants.ActionBatchSize)
                      .Select(x => x.ToList()))
         {
-            var jobId = await RunIntentoLqaAction(IntentoLqaConstants.ActionId, targetLanguage, batchSearchKeys, IntentoLqaConstants.StoragePath);
+            var jobId = await RunIntentoLqaAction(actionId, targetLanguage, batchSearchKeys, IntentoLqaConstants.StoragePath);
             jobIds.Add(jobId);
         }
 
         StoreIntentoLqaBackgroundState(content, new()
         {
+            ActionId = actionId,
             SourceLanguage = sourceLanguage,
             TargetLanguage = targetLanguage,
             JobIds = jobIds,
@@ -376,6 +380,7 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         return new ReviewFileWithIntentoLqaBackgroundResponse
         {
             File = transformationFile,
+            ActionId = actionId,
             JobIds = jobIds,
             SearchKeys = expectedSearchKeys,
             TargetLanguage = targetLanguage,

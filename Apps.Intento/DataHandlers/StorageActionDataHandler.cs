@@ -1,9 +1,8 @@
 using Apps.Intento.Api;
-using Apps.Intento.Model.Dto;
+using Apps.Intento.Service;
 using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Dynamic;
 using Blackbird.Applications.Sdk.Common.Invocation;
-using RestSharp;
 
 namespace Apps.Intento.DataHandlers;
 
@@ -15,14 +14,7 @@ public class StorageActionDataHandler(InvocationContext invocationContext)
         CancellationToken cancellationToken)
     {
         var client = new IntentoClient(InvocationContext.AuthenticationCredentialsProviders);
-        var request = new RestRequest("/storage/action/list", Method.Get);
-
-        var response = await client.ExecuteWithErrorHandling<StorageActionListResponseDto>(request);
-        var actions = response.Actions ?? [];
-
-        actions = actions
-            .Where(x => string.Equals(x.Type, "evaluation", StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        var actions = await StorageActionService.GetEvaluationActionsAsync(client);
 
         if (!string.IsNullOrWhiteSpace(context.SearchString))
         {
