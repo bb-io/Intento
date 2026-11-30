@@ -21,9 +21,9 @@ public class ReviewFileWithIntentoLqaRequest
     [DataSource(typeof(LanguageDataHandler))]
     public string? SourceLanguage { get; set; }
 
-    [Display("LQA action", Description = "Select the Intento LQA workflow configured for the required language pair under the connected API key.")]
+    [Display("LQA action", Description = "Optional. If omitted, the only available Intento LQA evaluation action is selected automatically. Select it explicitly when the connection has multiple actions.")]
     [DataSource(typeof(StorageActionDataHandler))]
-    public string ActionId { get; set; } = string.Empty;
+    public string? ActionId { get; set; }
 
     [Display("Score threshold")]
     [StaticDataSource(typeof(ThresholdDataHandler))]

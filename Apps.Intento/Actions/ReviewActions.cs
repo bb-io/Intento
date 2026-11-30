@@ -206,9 +206,6 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (input.File == null)
             throw new PluginMisconfigurationException("File is required.");
 
-        if (string.IsNullOrWhiteSpace(input.ActionId))
-            throw new PluginMisconfigurationException("LQA action is required.");
-
         var thresholdConfig = ResolveThresholdConfiguration(input.ScoreThreshold, input.TextScoreThreshold);
         var addScoreToSegmentComment = input.AddScoreToSegmentComment ?? true;
         var addErrorComments = input.AddErrorComments ?? true;
@@ -235,11 +232,12 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (!segmentRecords.Any())
             throw new PluginApplicationException("No reviewable segments were found in the file.");
 
+        var actionId = await StorageActionService.ResolveEvaluationActionIdAsync(Client, input.ActionId);
+
         await StoreSegments(segmentRecords, operationPath);
         await WaitForStoredSegmentsReady(targetLanguage, segmentRecords, operationPath);
         await Task.Delay(IntentoLqaPostSearchVisibilityDelay);
 
-        var actionId = input.ActionId;
         var expectedSearchKeys = segmentRecords
             .Select(x => x.SearchKey)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -317,9 +315,6 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (input.File == null)
             throw new PluginMisconfigurationException("File is required.");
 
-        if (string.IsNullOrWhiteSpace(input.ActionId))
-            throw new PluginMisconfigurationException("LQA action is required.");
-
         using var stream = await fileManagement.DownloadAsync(input.File);
         var content = LoadTransformation(stream, input.File);
         var sourceLanguage = ResolveRequiredLanguage(
@@ -340,6 +335,8 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         if (!segmentRecords.Any())
             throw new PluginApplicationException("No reviewable segments were found in the file.");
 
+        var actionId = await StorageActionService.ResolveEvaluationActionIdAsync(Client, input.ActionId);
+
         await StoreSegments(segmentRecords, IntentoLqaConstants.StoragePath);
         await WaitForStoredSegmentsReady(targetLanguage, segmentRecords, IntentoLqaConstants.StoragePath);
         await Task.Delay(IntentoLqaPostSearchVisibilityDelay);
@@ -354,13 +351,13 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
                      .Chunk(IntentoLqaConstants.ActionBatchSize)
                      .Select(x => x.ToList()))
         {
-            var jobId = await RunIntentoLqaAction(input.ActionId, targetLanguage, batchSearchKeys, IntentoLqaConstants.StoragePath);
+            var jobId = await RunIntentoLqaAction(actionId, targetLanguage, batchSearchKeys, IntentoLqaConstants.StoragePath);
             jobIds.Add(jobId);
         }
 
         StoreIntentoLqaBackgroundState(content, new()
         {
-            ActionId = input.ActionId,
+            ActionId = actionId,
             SourceLanguage = sourceLanguage,
             TargetLanguage = targetLanguage,
             JobIds = jobIds,
@@ -383,7 +380,7 @@ public class ReviewActions(InvocationContext invocationContext, IFileManagementC
         return new ReviewFileWithIntentoLqaBackgroundResponse
         {
             File = transformationFile,
-            ActionId = input.ActionId,
+            ActionId = actionId,
             JobIds = jobIds,
             SearchKeys = expectedSearchKeys,
             TargetLanguage = targetLanguage,
