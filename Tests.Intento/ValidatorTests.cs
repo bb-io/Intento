@@ -22,7 +22,7 @@ public class ConnectionValidatorTests : TestBase
     {
         var validator = new ConnectionValidator(InvocationContext);
         var newCredentials = Creds
-            .Select(x => new AuthenticationCredentialsProvider(x.KeyName, x.Value + "_incorrect"));
+            .Select(x => new AuthenticationCredentialsProvider(x.KeyName, x.KeyName == "token" ? x.Value + "_incorrect" : x.Value));
 
         var result = await validator.ValidateConnection(newCredentials, CancellationToken.None);
         Console.WriteLine(result.Message);

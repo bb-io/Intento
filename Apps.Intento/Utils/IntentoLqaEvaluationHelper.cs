@@ -12,15 +12,12 @@ public static class IntentoLqaEvaluationHelper
     public const string RiskyRiskBand = "risky";
     public const string DefaultTextScoreThreshold = ModerateRiskBand;
 
-    public static IntentoLqaResolvedEvaluation ResolveEvaluation(SearchSegmentEvaluationDto evaluation)
+    public static IntentoLqaResolvedEvaluation ResolveApiResult(IntentoLqaApiResultDto result)
     {
-        var rawScore = evaluation.Score ?? evaluation.Details?.FinalScore;
-
         return new IntentoLqaResolvedEvaluation
         {
-            NormalizedScore = rawScore.HasValue ? NormalizeIntentoScore(rawScore.Value) : null,
-            ScoreType = NormalizeRiskBand(evaluation.ScoreType)
-                ?? NormalizeRiskBand(evaluation.Details?.ScoreType)
+            NormalizedScore = result.Score.HasValue ? Math.Clamp(result.Score.Value / 100d, 0d, 1d) : null,
+            ScoreType = NormalizeRiskBand(result.ScoreType)
         };
     }
 
@@ -96,8 +93,6 @@ public static class IntentoLqaEvaluationHelper
         return !string.IsNullOrWhiteSpace(stateQualifier)
             && stateQualifiers.Contains(stateQualifier.Trim());
     }
-
-    private static double NormalizeIntentoScore(double score) => score > 1 ? score / 100d : score;
 
     private static string? NormalizeRiskBand(string? value)
     {

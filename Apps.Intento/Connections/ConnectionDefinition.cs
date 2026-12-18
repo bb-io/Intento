@@ -14,7 +14,17 @@ public class ConnectionDefinition : IConnectionDefinition
             AuthenticationType = ConnectionAuthenticationType.Undefined,
             ConnectionProperties = new List<ConnectionProperty>
             {
-                new(CredsNames.Token) { DisplayName = "API Token", Sensitive = true}
+                new(CredsNames.Token) { DisplayName = "API Token", Sensitive = true},
+                new(CredsNames.Url)
+                {
+                    DisplayName = "Region",
+                    Description = "Region of your Intento account (US or EU). An API token only works in the region of its account.",
+                    DataItems =
+                    [
+                        new(Urls.Us, "US"),
+                        new(Urls.Eu, "EU")
+                    ]
+                }
             }
         }
     };

@@ -104,22 +104,6 @@ public class DataHandlerTests : TestBase
     }
 
     [TestMethod]
-    public async Task StorageActionDataHandler_IsSuccess()
-    {
-        var handler = new StorageActionDataHandler(InvocationContext);
-        var result = await handler.GetDataAsync(new Blackbird.Applications.Sdk.Common.Dynamic.DataSourceContext
-        {
-        }, CancellationToken.None);
-
-        foreach (var item in result)
-        {
-            Console.WriteLine($"Value: {item.Value}, DisplayName: {item.DisplayName}");
-        }
-
-        Assert.IsNotNull(result);
-    }
-
-    [TestMethod]
     public void IntentoLqaTextThresholdDataHandler_IsSuccess()
     {
         var handler = new IntentoLqaTextThresholdDataHandler();

@@ -6,7 +6,5 @@ public class IntentoLqaReviewMemory
 
     public bool Triggered { get; set; }
 
-    public List<string> ActiveJobIds { get; set; } = [];
-
-    public List<int> RetriedBatchIndexes { get; set; } = [];
+    public List<string>? PendingOperationIds { get; set; }
 }

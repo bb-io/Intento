@@ -1,4 +1,3 @@
-using Apps.Intento.Model.Dto;
 using Apps.Intento.Utils;
 
 namespace Tests.Intento;
@@ -6,24 +5,6 @@ namespace Tests.Intento;
 [TestClass]
 public class IntentoLqaEvaluationHelperTests
 {
-    [TestMethod]
-    public void ResolveEvaluation_UsesFinalScoreFallbackAndNormalizes()
-    {
-        var evaluation = new SearchSegmentEvaluationDto
-        {
-            Details = new SearchSegmentEvaluationDetailsDto
-            {
-                FinalScore = 92.3,
-                ScoreType = "Moderate"
-            }
-        };
-
-        var result = IntentoLqaEvaluationHelper.ResolveEvaluation(evaluation);
-
-        Assert.AreEqual(0.923, result.NormalizedScore!.Value, 0.0001);
-        Assert.AreEqual("moderate", result.ScoreType);
-    }
-
     [TestMethod]
     public void ShouldFinalizeByTextThreshold_AppliesExpectedOrdering()
     {
