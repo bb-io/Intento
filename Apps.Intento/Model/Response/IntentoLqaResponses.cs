@@ -8,14 +8,8 @@ public class ReviewFileWithIntentoLqaBackgroundResponse
     [Display("Transformation file")]
     public FileReference File { get; set; } = default!;
 
-    [Display("Action ID")]
-    public string ActionId { get; set; } = string.Empty;
-
-    [Display("Job IDs")]
-    public IEnumerable<string> JobIds { get; set; } = [];
-
-    [Display("Search keys")]
-    public IEnumerable<string> SearchKeys { get; set; } = [];
+    [Display("Operation IDs")]
+    public IEnumerable<string> OperationIds { get; set; } = [];
 
     [Display("Target language")]
     public string TargetLanguage { get; set; } = string.Empty;
@@ -25,4 +19,10 @@ public class ReviewFileWithIntentoLqaBackgroundResponse
 
     [Display("Total segments sent for review")]
     public int TotalSegmentsSentForReview { get; set; }
+}
+
+public class IntentoLqaPollingResponse
+{
+    [Display("Operation IDs")]
+    public IEnumerable<string> OperationIds { get; set; } = [];
 }

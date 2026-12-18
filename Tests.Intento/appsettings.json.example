@@ -1,6 +1,7 @@
 {
   "ConnectionDefinition": {
-    "token": ""
+    "token": "",
+    "url": "https://api.inten.to"
   },
   "TestFolder": "TestFiles"
 }

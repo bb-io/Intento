@@ -21,12 +21,17 @@ The Intento app enables Blackbird workflows to use Intento for machine translati
 
 - **Review text**: Review translation quality for source and target text using IntentoQA.
 - **Review**: Review translation quality using IntentoLQA for bilingual files, marks segments above the threshold as final, and returns the reviewed file together with summary metrics.
-- **Review in background with Intento LQA**: Submits a bilingual file for review with IntentoLQA, returns a job ID, and allows users to check the status of the review job and retrieve results when the job is complete.
-- **Download background review results** : Downloads the reviewed file and summary metrics for a completed background review job.
+- **Review with Intento LQA**: Reviews a bilingual file with IntentoLQA and waits until every segment is evaluated. Marks segments that meet the threshold as final and returns the reviewed file together with summary metrics. For large files use the background version.
+- **Review in background with Intento LQA**: Submits every segment of a bilingual file to IntentoLQA and returns right away with the operation IDs. Use the event below to know when the review is done.
+- **Download background review results**: Writes the results of a finished background review back to the file and returns the reviewed file together with summary metrics.
+
+The Intento LQA actions use the dedicated IntentoLQA API: every segment is sent to Intento in its own request, so no LQA action IDs, storage or search keys are needed. They work with the connection's API token and **Region** (US or EU, the region of your Intento account). The Region must be selected in the connection; connections created before this setting existed need to be edited to select it. The optional **IntentoLQA workflow ID** input selects a custom LQA workflow that Intento set up for you; leave it empty to use Intento's standard LQA.
+
+Note that **Review text** and **Review** keep using the previous evaluation endpoint.
 
 ### Event
 
-- **On background review with Intento LQA finished**: Triggered when all provided Intento LQA search keys have evaluations.
+- **On background review with Intento LQA finished**: Triggered when all provided IntentoLQA operation IDs have finished.
 
 ### Usage
 
